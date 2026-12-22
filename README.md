@@ -34,6 +34,5 @@ Use one row per class option. Include a subject name or code, the meeting day, a
 | **PDF** | A high-resolution landscape timetable in 16:9 format. |
 | **PNG** | A 1920 × 1080 image of the timetable. |
 
-##Vercel
-
+Vercel:
 https://schedulizer-git-main-ytmc1.vercel.app
