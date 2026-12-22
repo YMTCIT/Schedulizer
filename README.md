@@ -8,12 +8,6 @@ Everything runs in the browser, including workbook imports and downloads. The ap
 
 Open `index.html` in your browser. The app uses HTML, CSS, and JavaScript, with the libraries and font included in `assets/`.
 
-If you prefer to use a local server, run this command from the project folder and open [localhost:8000](http://localhost:8000).
-
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
-
 ## Build a schedule
 
 1. Under **Import classes**, upload an `.xlsx`, `.xls`, `.xlsm`, or `.csv` file. Use **Excel template** for a workbook with example rows.
@@ -40,6 +34,6 @@ Use one row per class option. Include a subject name or code, the meeting day, a
 | **PDF** | A high-resolution landscape timetable in 16:9 format. |
 | **PNG** | A 1920 × 1080 image of the timetable. |
 
-## Deploy to Vercel
+##Vercel
 
-Import this repository and choose **Other** as the Framework Preset. Use the folder containing `index.html` as the Root Directory. Enable the Build Command override, leave the command blank, and keep the default Output Directory. [Vercel's static deployment guide](https://vercel.com/docs/builds#skipping-the-build-step)
+https://schedulizer-git-main-ytmc1.vercel.app
