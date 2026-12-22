@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Build a weekly class and duty schedule. Import an Excel workbook, add activities, and catch conflicts as you plan.">
+  <title>Schedulizer | Weekly Schedule Planner</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="assets/xlsx.full.min.js" defer></script>
+  <script src="schedule.js" defer></script>
+  <script src="export.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.3a1.9 1.9 0 0 0 1.5-3.1 1.3 1.3 0 0 1 1-2.1H18a3 3 0 0 0 3-3C21 7.3 17 3 12 3Z"/><path d="M7.5 12h.01M9 8h.01m4.4-1h.01m4.2 3h.01" stroke-width="2.8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3.2 7-9V5l-7-3-7 3v8c0 5.8 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.5 6.2M3 5v7h7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-spreadsheet" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h8m-4-4v7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v13m0-13C9 4 5.5 4 3 5v13c3-1 6-1 9 2 3-3 6-3 9-2V5c-2.5-1-6-1-9 2Z"/></symbol>
+    <symbol id="i-duty" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a20 20 0 0 0 18 0m-9 1v3"/></symbol>
+    <symbol id="i-other" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4-.8L20 7a1.5 1.5 0 0 0 0-2l-1-1a1.5 1.5 0 0 0-2 0L5 16Z"/></symbol>
+    <symbol id="i-location" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6 6-6-6 6-6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell header-content">
+      <a href="./index.html" class="wordmark" aria-label="Schedulizer home">Schedulizer</a>
+      <button class="button button-secondary theme-button" id="theme-button" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg> Dark mode</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" id="planner-intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Build your schedule<span>.</span></h1>
+        <p>Import your classes, add duties, and plan your week in one place.</p>
+      </div>
+      <div class="intro-actions">
+        <button class="button button-secondary" id="reset-button" type="button" disabled><svg class="icon"><use href="#i-reset"/></svg> Reset</button>
+        <button class="button button-primary" id="add-button" type="button"><svg class="icon"><use href="#i-plus"/></svg> Add activity</button>
+      </div>
+    </section>
+    <section class="intro" id="polish-intro" aria-labelledby="polish-title" hidden>
+      <div>
+        <h1 id="polish-title" tabindex="-1">Polish your schedule<span>.</span></h1>
+        <p>Customize card colors before downloading your schedule.</p>
+      </div>
+      <div class="intro-actions">
+        <button class="button button-secondary" id="back-button" type="button"><svg class="icon"><use href="#i-back"/></svg> Back to editing</button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <aside class="sidebar" id="planner-sidebar" aria-label="Schedule items and import">
+        <section class="panel import-panel" aria-labelledby="import-title">
+          <div class="sidebar-heading">
+            <span class="section-icon import-icon"><svg class="icon"><use href="#i-spreadsheet"/></svg></span>
+            <h2 id="import-title">Import classes</h2>
+          </div>
+          <p class="panel-description">Import class options from Excel or reopen a schedule saved as CSV.</p>
+          <input type="file" id="file-input" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+          <button class="drop-zone" id="drop-zone" type="button" aria-describedby="file-types">
+            <span class="upload-icon"><svg class="icon"><use href="#i-upload"/></svg></span>
+            <span class="upload-title" id="upload-title">Click to upload</span>
+            <span class="upload-description">or drag and drop a file</span>
+            <span class="file-types" id="file-types">XLSX, XLS, XLSM or CSV</span>
+          </button>
+          <div id="import-message" class="import-message" role="status" hidden></div>
+          <div class="import-links">
+            <button class="text-button" id="template-button" type="button"><svg class="icon"><use href="#i-download"/></svg> Excel template</button>
+            <button class="text-button muted-button" id="guide-button" type="button">Format guide<svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+        </section>
+
+        <section class="panel items-panel" aria-labelledby="items-title">
+          <div class="sidebar-heading items-heading">
+            <span class="section-icon items-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <h2 id="items-title">Schedule items</h2>
+            <span class="item-count" id="item-count" aria-label="0 items">0</span>
+          </div>
+          <div class="items-empty" id="items-empty">
+            <span class="empty-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <h3>No items yet</h3>
+            <p>Imported classes and manual<br class="empty-break"> activities will appear here.</p>
+            <button class="text-button sample-button" id="sample-button" type="button">Try a sample schedule <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div id="items-controls" hidden>
+            <p class="items-hint">Click or drag an available item to schedule it.</p>
+            <label class="search-box" id="search-box" hidden>
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input type="search" id="item-search" placeholder="Find an item" aria-label="Find a schedule item" autocomplete="off">
+            </label>
+            <div class="items-list" id="items-list"></div>
+          </div>
+        </section>
+
+        <div class="privacy-note">
+          <svg class="icon"><use href="#i-shield"/></svg>
+          <div><strong>Your schedule stays here.</strong><p>Files stay in your browser. Refreshing or closing this page clears your schedule.</p></div>
+        </div>
+      </aside>
+
+      <aside class="sidebar polish-sidebar" id="polish-sidebar" aria-label="Schedule customization" hidden>
+        <section class="panel polish-panel" aria-labelledby="categories-title">
+          <div class="sidebar-heading">
+            <span class="section-icon calendar-icon"><svg class="icon"><use href="#i-palette"/></svg></span>
+            <h2 id="categories-title">Color categories</h2>
+          </div>
+          <div class="category-list" id="category-list"></div>
+          <form class="category-form" id="category-form" autocomplete="off">
+            <label for="category-name">Add a category</label>
+            <div class="category-fields">
+              <input type="color" id="category-color" name="color" value="#d95d8e" aria-label="New category color">
+              <input type="text" id="category-name" name="categoryName" placeholder="e.g. Lab" maxlength="24" required>
+              <button class="button button-secondary" type="submit">Add</button>
+            </div>
+            <p class="form-message" id="category-message" role="status" hidden></p>
+          </form>
+        </section>
+        <section class="panel polish-panel" aria-labelledby="card-colors-title">
+          <div class="sidebar-heading">
+            <span class="section-icon items-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <h2 id="card-colors-title">Card colors</h2>
+          </div>
+          <p class="panel-description">Choose a color category for each scheduled card.</p>
+          <div class="card-color-list" id="card-color-list"></div>
+        </section>
+      </aside>
+
+      <section class="panel calendar-panel" aria-label="Weekly schedule">
+        <div class="calendar-scroll" id="calendar-scroll" tabindex="0" aria-label="Weekly timetable, scroll to see all days">
+          <div class="timetable" id="timetable"></div>
+        </div>
+        <div class="calendar-footer">
+          <div class="calendar-legend">
+            <span class="sample-label" id="sample-label">Sample preview</span>
+            <div class="legend" id="legend" aria-label="Activity colors"></div>
+          </div>
+          <button class="button button-primary calendar-next" id="next-button" type="button">Next <svg class="icon"><use href="#i-arrow"/></svg></button>
+          <div class="export-actions" id="export-actions" role="group" aria-label="Download schedule" hidden>
+            <button class="button button-secondary" type="button" data-export="pdf" aria-label="Download PDF"><svg class="icon"><use href="#i-download"/></svg> PDF</button>
+            <button class="button button-secondary" type="button" data-export="xlsx" aria-label="Download Excel"><svg class="icon"><use href="#i-download"/></svg> Excel</button>
+            <button class="button button-secondary" type="button" data-export="csv" aria-label="Download CSV"><svg class="icon"><use href="#i-download"/></svg> CSV</button>
+            <button class="button button-primary" type="button" data-export="png" aria-label="Download PNG"><svg class="icon"><use href="#i-download"/></svg> PNG</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="dialog" id="activity-dialog" aria-labelledby="activity-title">
+    <form id="activity-form" autocomplete="off">
+      <div class="dialog-heading">
+        <span class="section-icon calendar-icon"><svg class="icon"><use href="#i-plus"/></svg></span>
+        <button class="icon-button dialog-close" data-close type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+        <h2 id="activity-title">Add an activity</h2>
+        <p>Set a day and time for a class, duty, or other activity.</p>
+      </div>
+      <div class="form-fields">
+        <div class="field-row">
+          <label><span id="activity-type-label">Type</span> <select name="type" aria-labelledby="activity-type-label"><option value="duty">Duty</option><option value="other">Other</option><option value="class">Class</option></select></label>
+          <label><span id="activity-day-label">Day</span> <select name="day" aria-labelledby="activity-day-label"></select></label>
+        </div>
+        <label>Activity name <input name="activityName" placeholder="e.g. Library duty" required maxlength="100" autofocus></label>
+        <label id="activity-code-field" hidden>Subject code <span class="optional">(optional)</span><input name="code" placeholder="e.g. CS 201" maxlength="40"></label>
+        <div class="field-row">
+          <label><span id="activity-start-label">Start time</span> <select name="start" aria-labelledby="activity-start-label"></select></label>
+          <label><span id="activity-end-label">End time</span> <select name="end" aria-labelledby="activity-end-label"></select></label>
+        </div>
+        <label>Room / building <span class="optional">(optional)</span><input name="room" placeholder="e.g. Room 204, North Building" maxlength="120"></label>
+        <label>Notes <span class="optional">(optional)</span><textarea name="notes" placeholder="Anything else to remember" rows="2" maxlength="500"></textarea></label>
+        <p class="form-message" id="activity-message" role="status" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="text-button danger-button" id="delete-activity" type="button" hidden>Delete activity</button>
+        <button class="button button-secondary" data-close type="button">Cancel</button>
+        <button class="button button-primary" id="save-activity" type="submit">Add activity</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-heading">
+      <span class="section-icon import-icon"><svg class="icon"><use href="#i-spreadsheet"/></svg></span>
+      <button class="icon-button dialog-close" data-close type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="guide-title">Excel format guide</h2>
+      <p>Use one row per class option. The template includes example rows you can replace.</p>
+    </div>
+    <dl class="guide-fields">
+      <div><dt>Subject Name or Subject Code</dt><dd>Either one is required. Include both if you have them.</dd></div>
+      <div><dt>Day</dt><dd>Use a weekday name or abbreviation. List multiple days in the same cell if the class meets at the same time on each day.</dd></div>
+      <div><dt>Start Time and End Time</dt><dd>Use :00 or :30 between 7:00 AM and 10:00 PM. You can also use one Time column with a range, such as 2:00–3:30 PM.</dd></div>
+      <div><dt>Room, Building, and Notes</dt><dd>These columns are optional.</dd></div>
+    </dl>
+    <div class="dialog-actions">
+      <button class="button button-secondary" data-close type="button">Close</button>
+      <button class="button button-primary" id="guide-template" type="button"><svg class="icon"><use href="#i-download"/></svg> Download template</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog compact-dialog" id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-heading">
+      <span class="section-icon calendar-icon"><svg class="icon"><use href="#i-reset"/></svg></span>
+      <button class="icon-button dialog-close" data-close type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="reset-title">Reset your schedule?</h2>
+      <p>This clears your imported classes and manual activities and returns you to the import screen.</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="button button-secondary" data-close type="button">Cancel</button>
+      <button class="button button-primary" id="confirm-reset" type="button">Reset schedule</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog compact-dialog" id="details-dialog" aria-labelledby="details-title">
+    <div class="dialog-heading">
+      <span class="section-icon" id="details-icon"></span>
+      <button class="icon-button dialog-close" data-close type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="details-title"></h2>
+      <p id="details-subtitle"></p>
+    </div>
+    <div class="details-content" id="details-content"></div>
+    <div class="dialog-actions">
+      <button class="button button-secondary" id="details-edit" type="button" hidden><svg class="icon"><use href="#i-edit"/></svg> Edit</button>
+      <button class="button button-secondary" id="details-remove" type="button">Remove from schedule</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
